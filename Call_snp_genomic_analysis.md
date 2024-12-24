@@ -15,6 +15,8 @@ time gatk SelectVariants -select-type SNP -V hebing.vcf.gz -O ./hebing.snp.vcf.g
 time gatk VariantFiltration -V ./hebing.snp.vcf.gz --filter-expression "QD < 2.0 || MQ < 40.0 || FS > 60.0 || SOR > 3.0 || MQRankSum < -12.5 || ReadPosRankSum < -8.0" --filter-name "Filter" -O ./hebing.snp.filter.vcf.gz
 bcftools filter -g 5 -O v hebing.snp.filter.vcf.gz -o hebing.snp.filter_5.vcf.gz
 vcftools --gzvcf hebing.snp.filter_5.vcf.gz --max-missing 0.8 --mac 3 --minQ 30 --recode --recode-INFO-all --out final_hebing.snp.filter_5.vcf.gz --min-meanDP 3 --max-meanDP 50
+
+
 ########snp analy
 ####pca
 vcftools --vcf  final_hebing.snp.filter_5.vcf.gz --plink --out final_hebing_spalax_galili
@@ -65,4 +67,8 @@ barplot(t(as.matrix(e)),col=rainbow(5),xlab="Individual",ylab="Ancestry",main="k
 vcftools --gvcf final_hebing.snp.filter_5.vcf.gz --plink --out flt.bi.hwe0001
 plink --file flt.bi.hwe0001 --distance-matrix --out flt.bi.hwe0001
 perl /data/01/user157/fenshu/njtree/0.mdist2phylip.pl flt.flt.bi.nohowe.mdist flt.flt.bi.nohowe.ped flt.flt.bi.nohowe.vcf.out
-#####
+#####  The mitochondrial phylogenetic tree
+cat *.fasta > all.mo.fasta
+mafft all.mo.fasta  > all.mo.aligend.fa
+iqtree -s all.mo.aligend.fa
+##### 
