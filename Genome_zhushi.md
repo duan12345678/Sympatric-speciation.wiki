@@ -1,4 +1,6 @@
 Welcome to the Sympatric-speciation wiki!
+#######Busco
+busco  -i Galili.Chr.v3.fasta  -o busco_1216.out --cpu 50 -l /data/01/bio-software/mammalia_odb10 -m geno -f 
 ######Genome annotion
 #####Repeat sequence
 ###RepeatMolder
