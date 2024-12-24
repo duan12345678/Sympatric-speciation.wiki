@@ -1,7 +1,8 @@
-Welcome to the Sympatric-speciation wiki!
 #######Busco
 busco  -i Galili.Chr.v3.fasta  -o busco_1216.out --cpu 50 -l /data/01/bio-software/mammalia_odb10 -m geno -f 
+
 ######Genome annotion
+
 #####Repeat sequence
 ###RepeatMolder
 /data/00/software/Repeatmask/RepeatModeler-2.0/BuildDatabase -name Spalax_galili Galili.Chr.v3.fasta
@@ -49,6 +50,7 @@ perl bed_intersect.pl TE.gff.known Denovo.gff.known TE.gff.known.noDenovo
 perl gff_rep_summary.pl final_rep_dir Denovo.gff.known TE.gff.known.noDenovo TRF.gff.known.noDenovo  TP.gff.known.noDenovo
 perl lenbed.pl All.repeat.merge.bed > All.repeat.merge.bed.len
 cat final_rep_dir/99.SUMMARY2 final_rep_dir/99.SUMMARY3 All.repeat.merge.bed.len > SUMMARY.FINAL.txt
+
 #####RNA seq
 /data/00/software/hisat/hisat2-2.1.0/hisat2-build Galili.Chr.v3.fasta Spalax_galili 1> hisat2-index.log 2>&1\n
 /data/00/software/hisat/hisat2-2.1.0/hisat2 --new-summary -p2 -x $pre -1 -$fq_1 -2 $fq_2 -S $sam
@@ -62,9 +64,11 @@ gffread merged.gtf -o- > merged.gff3
 singularity exec -B 03.gene_predict_1213 pasapipeline_2.5.3.sif seqclean transcript.fa -v UniVec.fasta
 /data/00/software/singularity/singularity_built/bin/singularity exec -B 06.pasa pasapipeline_2.5.3.sif /usr/local/src/PASApipeline/Launch_PASA_pipeline.pl -c alignAssembly.config -C -R -g Galili.Chr.v3.fasta -t transcript.fa --ALIGNERS blat,gmap --CPU 20
 singularity exec -B 06.pasa pasapipeline_2.5.3.sif /usr/local/src/PASApipeline/scripts/pasa_asmbls_to_training_set.dbi --pasa_transcripts_fasta Spalax_galili.sqlite.assemblies.fasta --pasa_transcripts_gff3 Spalax_galili.sqlite.pasa_assemblies.gff3 
+
 ####GeMoMa
 java -jar GeMoMa-1.7.1.jar CLI GeMoMaPipeline threads=30 t=Galili.Chr.v3.fasta s=own g=$ref.genome.fa a=$ref.genomic.gff outdir=03.gene_predict/02.homologs/GeMoMa/B
 amboo.results AnnotationFinalizer.r=NO tblastn=false ; perl ConvertFormat_GeMoMa.pl 03.gene_predict/02.homologs/GeMoMa/$ref.results/final_annotation.gff
+
 #### Ab initio prediction
 perl split.pl $soft_mask && rm $soft_mask
 /data/00/software/augustus/augustus-3.3.3/bin/augustus --softmasking=1 --species=human /01.genescan/soft_fa/Chr$i.fa --UTR=off | perl ConvertFormat_augustus.pl - ./augustus/Chr$i.soft.gff
@@ -77,6 +81,7 @@ scan/genscan_temp/Chr$i-0.fa |/data/01/user192/qijiao/zhushi/00.scprit/utils/Con
 /data/00/software/GlimmerHMM/bin/glimmerhmm_linux_x86_64 ./01.genescan/soft_fa/Chr$i.fa -d /data
 /00/software/GlimmerHMM/trained_dir/human/Train0-43 -g > ./02.glimmer/glimmer_result/Chr$i.sort.
 gff
+
 ####evm
 mkdir 04.evm
 EVM.prepare.pl /data/00/software/EVM/EVM_V1.1.1/EVidenceModeler-1.1.1 01.abinitio GeMoMa 03.rna ./00.data/Galili.Chr.v3.fasta-split 04.evm
@@ -94,3 +99,5 @@ perl /data/00/software/EVM/EVM_V1.1.1/EVidenceModeler-1.1.1/EvmUtils/gff3_file_t
 perl /data/01/zhushi/00.scprit/utils/gff.clean_name2spe.pl 03.gene_predict/04.evm/merge.out.gff Spalax_galili 03.gene_predict/04.evm/merge.out.gff.fix
 gffread 03.gene_predict/04.evm/merge.out.gff.fix -g Galili.Chr.v3.fasta
 a -x 03.gene_predict/04.evm/merge.out.gff.fix.cds -y 03.gene_predict/04.evm/merge.out.gff.fix.pep
+####pinggu
+busco  -i merge.out.gff.fix.pep  -o busco_1217_v2.out --cpu 50 -l /data/01/user194/bio-software/mammalia_odb10 -m proteins -f 
