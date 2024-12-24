@@ -71,4 +71,8 @@ perl /data/01/user157/fenshu/njtree/0.mdist2phylip.pl flt.flt.bi.nohowe.mdist fl
 cat *.fasta > all.mo.fasta
 mafft all.mo.fasta  > all.mo.aligend.fa
 iqtree -s all.mo.aligend.fa
-##### 
+##### fastsimcoal
+fsc27 -t model1.tpl -e model1.est -n 100000 -L 50 -c30 -B30 -l10 -M -q
+python3 /data/01/slurm.10.buildJob.py -s 9 -i 100.sh
+sh fsc-selectbestrun.sh
+sh calculateAIC.sh
