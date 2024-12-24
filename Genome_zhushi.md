@@ -101,3 +101,5 @@ gffread 03.gene_predict/04.evm/merge.out.gff.fix -g Galili.Chr.v3.fasta
 a -x 03.gene_predict/04.evm/merge.out.gff.fix.cds -y 03.gene_predict/04.evm/merge.out.gff.fix.pep
 ####pinggu
 busco  -i merge.out.gff.fix.pep  -o busco_1217_v2.out --cpu 50 -l /data/01/user194/bio-software/mammalia_odb10 -m proteins -f 
+####Mitochondrial genome assembly
+get_organelle_from_reads.py -1 ../00.rawdata/$i_R1.fq.gz -2 ../00.rawdata/$i_R2.fq.gz -R 10 -k21,45,65,85,105 -F animal_mt -o animal_mt_$i_out
