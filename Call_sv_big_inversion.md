@@ -162,7 +162,8 @@ dev.off()
 #####heterozygosity
 python3 pca_heterozygosity.py
 ----------------------------------R-------------------------------------
-library("ggplot2")#调用ggplot2包
+#####heterozygosity
+library("ggplot2")
 install.packages("factoextra")
 library(factoextra)
 library(tidyverse)
@@ -172,11 +173,10 @@ fviz_nbclust(x, kmeans, method='silhouette')
 km <- kmeans(x,centers = 3)
 m$hetID <- km$cluster
 m$hetID <- factor(m$hetID,levels=c(1,2,3))
-##绘制杂合度箱线图
 ggplot(m,aes(x=hetID,y=percent_het,fill=hetID)) + geom_boxplot()+theme_bw() +
   theme(panel.grid.major = element_blank(), 
         panel.grid.minor = element_blank())
-##绘制pca
+##pca
 pca = prcomp(m[2:3])
 pca.res = pca[["x"]] %>%
   as.data.frame()
@@ -193,3 +193,41 @@ ggplot(m,aes(pc1_score,pc2_score,color=hetID,pch=hetID))+
         panel.grid.minor = element_blank())+
   labs(x = paste('PC1(', pca.var$var[1],'%)', sep = ''),
        y = paste('PC2(', pca.var$var[2],'%)', sep = '')) 
+##LD
+library(ggplot2)
+library(reshape2)
+library(viridis)
+library(ggpubr)
+data <- read.table("D:\\fenshu\\localpca\\1119\\LD\\Chr6\\Chr6_all.ld.txt",header = T )
+data1 <- read.table("D:\\fenshu\\localpca\\1119\\LD\\Chr6\\Chr6_9.ld.txt",header = T )  
+par(mfrow = c(1,2),mar = c(3,3,2,1))
+
+p1 <- ggplot(data, aes(x = win1/1000000, y = win2/1000000,fill = mean_r2 )) +
+  scale_fill_gradient(low = "#fffacc", high = "#243B55", na.value = "#fffacc")+
+  geom_tile() +
+  theme_minimal()+
+  geom_hline(yintercept=108.3)+
+  geom_hline(yintercept=122.6)
+p2 <- ggplot(data1, aes(x = win2/1000000, y = win1/1000000,fill = mean_r2 )) +
+  scale_fill_gradient(low = "#e8eced", high = "#363741", na.value = "#e8eced")+
+  geom_tile() +
+  theme_minimal()+geom_vline(xintercept=108.3)+
+  geom_vline(xintercept=122.6)
+ggarrange(p1,p2, labels = c("A", "B"), ncol = 2, nrow = 2)
+"#004e92" "#3a6073""
+##Recombination
+ggplot(m,aes(x=Group,y=recombination,fill=Group)) + geom_boxplot()+theme_bw() +
+  stat_compare_means(comparisons = list(c("Inv", "Other")), label = "p.format") 
+  theme(panel.grid.major = element_blank(), 
+        panel.grid.minor = element_blank())
+##Fst
+setwd("D:\\fenshu\\localpca\\1119\\Fst")
+dt <-read.table("Chr6_10k_fst.txt",header = T)
+ggplot(dt,aes(x=dt[,4]/1e6,y=dt[,6]))+
+  geom_smooth(aes(y = dt[,6]),method="loess",span = 0.05,color="blue")+
+  theme_bw() +
+  theme(panel.grid.major = element_blank(), 
+        panel.grid.minor = element_blank())
+--------------------------------------------R------------------------------------------
+####inversion influence gene
+bedtools intersect -a inversion.bed -b gene_name.bed -wo -f 1 |cut -f 8 > inversion_genename.list
